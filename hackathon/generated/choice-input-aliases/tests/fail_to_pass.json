@@ -1,0 +1,10 @@
+[
+  "test_feature.py::test_alias_returns_canonical_choice",
+  "test_feature.py::test_command_callback_receives_canonical_choice",
+  "test_feature.py::test_alias_respects_case_sensitivity",
+  "test_feature.py::test_alias_uses_context_token_normalizer",
+  "test_feature.py::test_alias_target_must_be_a_declared_choice",
+  "test_feature.py::test_alias_cannot_collide_with_choice_after_casefolding",
+  "test_feature.py::test_alias_collisions_are_rejected_independent_of_mapping_order",
+  "test_feature.py::test_alias_collision_uses_context_normalizer"
+]

@@ -1,0 +1,6 @@
+id = "path-allowed-suffixes"
+title = "Add suffix allow-lists to click.Path"
+summary = "Allow callers to opt into case-insensitive filename suffix validation without changing Path conversion or filesystem checks."
+category = "programming"
+tags = ["click", "path", "validation", "types"]
+variation_signature = "Optional case-folded suffix allow-list matching any trailing compound filename suffix, rejecting suffix-free files while exempting existing directories and the dash stream sentinel."

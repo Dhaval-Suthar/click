@@ -1,0 +1,6 @@
+id = "group-command-aliases"
+title = "Add aliases for group commands"
+summary = "Allow a group to register alternate command names that dispatch through the canonical command while keeping help output canonical-only."
+category = "programming"
+tags = ["click", "commands", "aliases", "completion"]
+variation_signature = "Explicit group command aliases dispatch with canonical context identity, appear in completion but not help, and cannot collide with canonical command names."

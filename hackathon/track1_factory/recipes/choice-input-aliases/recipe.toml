@@ -1,0 +1,6 @@
+id = "choice-input-aliases"
+title = "Choice Input Aliases"
+summary = "Allow alternate Choice spellings while returning canonical choices and preserving Click normalization rules."
+category = "programming"
+tags = ["python", "click", "types", "cli"]
+variation_signature = "Choice accepts explicitly mapped alternate input strings, returns the canonical target, and rejects alias-target or normalization collisions."

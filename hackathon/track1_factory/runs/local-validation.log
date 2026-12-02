@@ -1,0 +1,35 @@
+=== factory recipe validation ===
+Validated 5 distinct recipes for pallets/click@cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+- choice-input-aliases: Choice Input Aliases (/Users/dhaval/Desktop/click/hackathon/track1_factory/recipes/choice-input-aliases)
+- group-command-aliases: Add aliases for group commands (/Users/dhaval/Desktop/click/hackathon/track1_factory/recipes/group-command-aliases)
+- option-envvar-delimiter: Per-option environment variable delimiters (/Users/dhaval/Desktop/click/hackathon/track1_factory/recipes/option-envvar-delimiter)
+- parameter-source-detail: Expose the Environment Variable Supplying a Parameter (/Users/dhaval/Desktop/click/hackathon/track1_factory/recipes/parameter-source-detail)
+- path-allowed-suffixes: Add suffix allow-lists to click.Path (/Users/dhaval/Desktop/click/hackathon/track1_factory/recipes/path-allowed-suffixes)
+
+=== prototype unit tests ===
+test_dockerfile_checks_out_pinned_commit_and_installs_pytest (test_factory.FactoryTests.test_dockerfile_checks_out_pinned_commit_and_installs_pytest) ... ok
+test_generated_metadata_pins_full_commit_and_disables_runtime_network (test_factory.FactoryTests.test_generated_metadata_pins_full_commit_and_disables_runtime_network) ... ok
+test_recipe_validation_requires_exactly_five_tasks (test_factory.FactoryTests.test_recipe_validation_requires_exactly_five_tasks) ... ok
+test_recipe_validation_requires_independent_test_lists (test_factory.FactoryTests.test_recipe_validation_requires_independent_test_lists) ... ok
+test_runner_scores_features_and_gates_on_regressions (test_factory.FactoryTests.test_runner_scores_features_and_gates_on_regressions) ... ok
+test_solution_patch_must_apply_to_the_pinned_commit (test_factory.FactoryTests.test_solution_patch_must_apply_to_the_pinned_commit) ... ok
+test_api_provider_requires_model_and_remote_key (test_propose.ProposeTests.test_api_provider_requires_model_and_remote_key) ... ok
+test_context_reads_modules_and_test_names_from_the_pinned_tree (test_propose.ProposeTests.test_context_reads_modules_and_test_names_from_the_pinned_tree) ... ok
+test_mock_pipeline_generates_five_valid_proposals_offline (test_propose.ProposeTests.test_mock_pipeline_generates_five_valid_proposals_offline) ... ok
+test_openai_compatible_provider_sends_chat_completion_request (test_propose.ProposeTests.test_openai_compatible_provider_sends_chat_completion_request) ... ok
+test_validator_rejects_duplicate_variation_signatures (test_propose.ProposeTests.test_validator_rejects_duplicate_variation_signatures) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.389s
+
+OK
+
+=== generated packages and feature-test syntax ===
+5 generated Harbor package manifests and 5 feature-test modules passed syntax checks
+
+=== refreshed after Path patch documentation fix ===
+Factory validation against pallets/click@cf19179e8e2fd54c601378cec9e0d21bb12b6fb1: PASS (5 recipes; all oracle patches apply)
+Prototype unit tests: PASS (11 tests)
+Generated package audit: PASS (5 packages; required Harbor assets, parseable task.toml, full base commit, non-empty feature and regression lists)
+Path allowed-suffixes oracle patch: PASS (includes documented allowed_suffixes API)
+Harbor nop/oracle execution: NOT RUN (pytest, Docker, and Harbor CLI are not installed in this environment)

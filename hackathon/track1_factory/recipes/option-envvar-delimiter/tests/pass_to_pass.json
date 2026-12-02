@@ -1,0 +1,4 @@
+[
+  "test_options.py::test_multiple_envvar",
+  "test_options.py::test_nargs_envvar"
+]

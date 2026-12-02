@@ -1,0 +1,21 @@
+version = "1.0"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+repository = "https://github.com/pallets/click"
+license = "BSD-3-Clause"
+
+[metadata]
+name = "Choice Input Aliases"
+summary = "Allow alternate Choice spellings while returning canonical choices and preserving Click normalization rules."
+variation_signature = "Choice accepts explicitly mapped alternate input strings, returns the canonical target, and rejects alias-target or normalization collisions."
+category = "programming"
+tags = ["python", "click", "types", "cli"]
+track = "coding-task-factory"
+task_id = "choice-input-aliases"
+
+[environment]
+network_mode = "no-network"
+workdir = "/workspace/click"
+build_timeout_sec = 900
+
+[verifier]
+timeout_sec = 600

@@ -1,0 +1,6 @@
+id = "option-envvar-delimiter"
+title = "Per-option environment variable delimiters"
+summary = "Allow each multi-value Option to choose a literal delimiter for splitting its environment variable, with the ParamType splitter as the fallback."
+category = "programming"
+tags = ["click", "options", "environment-variables"]
+variation_signature = "An Option-specific literal envvar delimiter overrides its ParamType splitter for repeated and nargs values, while CLI tokens and unset defaults retain existing behavior."

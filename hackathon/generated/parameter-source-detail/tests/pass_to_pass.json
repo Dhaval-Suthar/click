@@ -1,0 +1,8 @@
+[
+  "test_context.py::test_parameter_source[default]",
+  "test_context.py::test_parameter_source[default_map]",
+  "test_context.py::test_parameter_source[commandline short]",
+  "test_context.py::test_parameter_source[commandline long]",
+  "test_context.py::test_parameter_source[environment auto]",
+  "test_context.py::test_parameter_source[environment manual]"
+]

@@ -1,0 +1,57 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2925,6 +2925,8 @@
+                      multiple times and recorded.  This is similar to ``nargs``
+                      in how it works but supports arbitrary number of
+                      arguments.
++    :param envvar_delimiter: a literal separator used to split multi-value
++        option values read from an environment variable.
+     :param count: this flag makes an option increment an integer.
+     :param allow_from_autoenv: if this is enabled then the value of this
+                                parameter will be pulled from an environment
+@@ -2977,6 +2979,7 @@
+     count: bool
+     allow_from_autoenv: bool
+     show_default: bool | str | None
++    envvar_delimiter: str | None
+     show_choices: bool
+     show_envvar: bool
+ 
+@@ -2998,6 +3001,7 @@
+         hidden: bool = False,
+         show_choices: bool = True,
+         show_envvar: bool = False,
++        envvar_delimiter: str | None = None,
+         deprecated: bool | str = False,
+         **attrs: t.Any,
+     ) -> None:
+@@ -3053,6 +3057,7 @@
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.envvar_delimiter = envvar_delimiter
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3181,6 +3186,8 @@
+         Called once, after every other attribute has been assigned, so each check can
+         read the final state.
+         """
++        if self.envvar_delimiter == "":
++            raise ValueError("envvar_delimiter must not be empty.")
+         if not __debug__:
+             return
+         if deprecated and prompt:
+@@ -3616,7 +3623,10 @@
+         # Split the envvar value if it is allowed to be repeated.
+         value_depth = (self.nargs != 1) + bool(self.multiple)
+         if value_depth > 0:
+-            multi_rv = self.type.split_envvar_value(rv)
++            if self.envvar_delimiter is None:
++                multi_rv = self.type.split_envvar_value(rv)
++            else:
++                multi_rv = rv.split(self.envvar_delimiter)
+             if self.multiple and self.nargs != 1:
+                 multi_rv = batch(multi_rv, self.nargs)  # type: ignore[assignment]
+ 

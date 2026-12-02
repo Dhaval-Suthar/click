@@ -1,0 +1,8 @@
+[
+  "test_feature.py::test_option_envvar_delimiter_preserves_empty_fields",
+  "test_feature.py::test_option_envvar_delimiter_overrides_param_type_splitter",
+  "test_feature.py::test_option_envvar_delimiter_preserves_default_when_envvar_unset",
+  "test_feature.py::test_option_envvar_delimiter_splits_multiple_nargs_values",
+  "test_feature.py::test_option_envvar_delimiter_does_not_split_cli_tokens",
+  "test_feature.py::test_option_envvar_delimiter_must_not_be_empty"
+]

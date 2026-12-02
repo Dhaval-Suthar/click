@@ -1,0 +1,124 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -339,6 +339,7 @@
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
++    _parameter_source_name: dict[str, str]
+     _param_default_explicit: dict[str, bool]
+     _exit_stack: ExitStack
+ 
+@@ -510,6 +511,7 @@
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
++        self._parameter_source_name = {}
+         # Tracks whether the option that currently owns each parameter slot in
+         # :attr:`params` had its ``default`` set explicitly by the user. Used to
+         # tie-break feature-switch groups where multiple options share a parameter name
+@@ -937,6 +939,7 @@
+         :param source: A member of :class:`~click.core.ParameterSource`.
+         """
+         self._parameter_source[name] = source
++        self._parameter_source_name.pop(name, None)
+ 
+     def get_parameter_source(self, name: str) -> ParameterSource | None:
+         """Get the source of a parameter. This indicates the location
+@@ -955,6 +958,18 @@
+             source.
+         """
+         return self._parameter_source.get(name)
++
++    def get_parameter_source_name(self, name: str) -> str | None:
++        """Get the environment variable name that provided a parameter's value.
++
++        Returns ``None`` if the value did not come from an environment variable
++        or if the parameter has not been processed. This does not change the
++        coarse source returned by :meth:`get_parameter_source`.
++
++        :param name: The name of the parameter.
++        :rtype: str | None
++        """
++        return self._parameter_source_name.get(name)
+ 
+ 
+ class Command:
+@@ -2744,6 +2759,20 @@
+ 
+         return None
+ 
++    def _resolve_envvar_name(self, ctx: Context) -> str | None:
++        """Return the first non-empty environment variable attached to this parameter."""
++        if not self.envvar:
++            return None
++
++        envvars = (self.envvar,) if isinstance(self.envvar, str) else self.envvar
++
++        for envvar in envvars:
++            # Empty values are treated as unset, so the next candidate can win.
++            if os.environ.get(envvar):
++                return envvar
++
++        return None
++
+     def value_from_envvar(self, ctx: Context) -> str | cabc.Sequence[str] | None:
+         """Process the raw environment variable string for this parameter.
+ 
+@@ -2780,15 +2809,25 @@
+         # the slot (if any).
+         existing_value = ctx.params.get(self.name, UNSET)
+         existing_source = ctx.get_parameter_source(self.name)
++        existing_source_name = ctx.get_parameter_source_name(self.name)
+         existing_default_explicit = ctx._param_default_explicit.get(self.name, False)
+ 
+         with augment_usage_errors(ctx, param=self):
+             value, source = self.consume_value(ctx, opts)
++            source_name = (
++                self._resolve_envvar_name(ctx)
++                if source is ParameterSource.ENVIRONMENT
++                else None
++            )
+ 
+             # Record the source before processing so eager callbacks and type
+             # conversion can inspect it. Restored after arbitration if this
+             # option loses a feature-switch group.
+             ctx.set_parameter_source(self.name, source)
++            if source_name is None:
++                ctx._parameter_source_name.pop(self.name, None)
++            else:
++                ctx._parameter_source_name[self.name] = source_name
+ 
+             # Display a deprecation warning if necessary.
+             if (
+@@ -2841,6 +2880,10 @@
+         elif existing_source is not None:
+             # Lost arbitration; restore the winning option's source.
+             ctx.set_parameter_source(self.name, existing_source)
++            if existing_source_name is None:
++                ctx._parameter_source_name.pop(self.name, None)
++            else:
++                ctx._parameter_source_name[self.name] = existing_source_name
+         # else: ctx.params[self.name] was populated by code that bypassed
+         # handle_parse_result (from another option's callback for example). Keep
+         # the provisional source recorded before process_value so downstream
+@@ -3576,6 +3619,20 @@
+ 
+         return None
+ 
++    def _resolve_envvar_name(self, ctx: Context) -> str | None:
++        envvar = super()._resolve_envvar_name(ctx)
++
++        if envvar is not None:
++            return envvar
++
++        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
++            envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
++
++            if os.environ.get(envvar):
++                return envvar
++
++        return None
++
+     def value_from_envvar(self, ctx: Context) -> t.Any:
+         """For :class:`Option`, this method processes the raw environment variable
+         string the same way as :func:`Parameter.value_from_envvar` does.

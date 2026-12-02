@@ -1,0 +1,21 @@
+version = "1.0"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+repository = "https://github.com/pallets/click"
+license = "BSD-3-Clause"
+
+[metadata]
+name = "Per-option environment variable delimiters"
+summary = "Allow each multi-value Option to choose a literal delimiter for splitting its environment variable, with the ParamType splitter as the fallback."
+variation_signature = "An Option-specific literal envvar delimiter overrides its ParamType splitter for repeated and nargs values, while CLI tokens and unset defaults retain existing behavior."
+category = "programming"
+tags = ["click", "options", "environment-variables"]
+track = "coding-task-factory"
+task_id = "option-envvar-delimiter"
+
+[environment]
+network_mode = "no-network"
+workdir = "/workspace/click"
+build_timeout_sec = 900
+
+[verifier]
+timeout_sec = 600

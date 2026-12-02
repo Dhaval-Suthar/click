@@ -1,0 +1,5 @@
+[
+  "tests/test_shell_completion.py::test_group",
+  "tests/test_shell_completion.py::test_group_command_same_option",
+  "tests/test_shell_completion.py::test_nested_group"
+]

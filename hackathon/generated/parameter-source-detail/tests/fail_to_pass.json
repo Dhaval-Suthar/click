@@ -1,0 +1,11 @@
+[
+  "test_feature.py::test_explicit_envvar_reports_exact_name_and_preserves_coarse_source",
+  "test_feature.py::test_multiple_envvar_candidates_report_first_non_empty_candidate",
+  "test_feature.py::test_first_of_multiple_non_empty_candidates_wins",
+  "test_feature.py::test_explicit_envvar_precedes_auto_envvar_candidate",
+  "test_feature.py::test_auto_envvar_reports_generated_name",
+  "test_feature.py::test_non_environment_sources_have_no_source_name[commandline]",
+  "test_feature.py::test_non_environment_sources_have_no_source_name[default-map]",
+  "test_feature.py::test_non_environment_sources_have_no_source_name[default]",
+  "test_feature.py::test_non_environment_sources_have_no_source_name[prompt]"
+]

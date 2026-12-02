@@ -1,0 +1,91 @@
+{
+  "provider": "mock",
+  "model": "fixture-v1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "generated_at": "2026-12-02T16:12:12.171686+00:00",
+  "proposal_count": 5,
+  "novelty_status": "unverified-review-required",
+  "tasks": [
+    {
+      "id": "group-command-aliases",
+      "title": "Add aliases for registered group commands",
+      "summary": "Allow a group to register alternate command names that invoke the same canonical command, without duplicating command objects.",
+      "source_files": [
+        "src/click/core.py"
+      ],
+      "behavior_contract": "A registered alias invokes its canonical command and passes the same parsed arguments and context. Canonical names remain the only names shown in help; unknown aliases fail with the normal command-not-found behavior. Define and test how aliases interact with command replacement and shell completion.",
+      "variation_signature": "This changes group command resolution and the interaction between dispatch, visible help entries, replacement, and completion; it does not change parameter parsing or value normalization.",
+      "test_strategy": [
+        "Invoke an alias and assert the canonical callback receives the expected arguments.",
+        "Assert help output lists canonical names once and does not duplicate aliases.",
+        "Test unknown aliases and alias collisions with registered command names.",
+        "Exercise completion behavior for canonical names and aliases."
+      ]
+    },
+    {
+      "id": "choice-input-aliases",
+      "title": "Accept aliases for Choice values",
+      "summary": "Let a Choice parameter accept alternate input spellings while returning the canonical configured choice to callbacks.",
+      "source_files": [
+        "src/click/types.py"
+      ],
+      "behavior_contract": "Aliases map to existing canonical choices, never introduce new result values, and follow the Choice normalization and case-sensitivity rules. Reject aliases whose targets do not exist and define collision behavior when an alias normalizes to a different choice.",
+      "variation_signature": "This changes value conversion and normalization for a single parameter; it does not affect command lookup, environment-variable splitting, or filesystem validation.",
+      "test_strategy": [
+        "Convert an alias and assert the callback receives the canonical choice.",
+        "Test case-sensitive and case-insensitive normalization, including Unicode casefolding.",
+        "Reject an alias target that is not a configured choice.",
+        "Test collisions with canonical choices and invalid input diagnostics."
+      ]
+    },
+    {
+      "id": "option-envvar-delimiter",
+      "title": "Configure an environment-variable list delimiter per option",
+      "summary": "Allow an option to specify how a multi-value environment variable is split without requiring a custom parameter type.",
+      "source_files": [
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "behavior_contract": "The delimiter applies only to values sourced from the environment and only to the configured option. Command-line token parsing remains unchanged. Define behavior for an unset delimiter, empty values, repeated delimiters, custom ParamType splitters, and defaults.",
+      "variation_signature": "This changes ingestion of multi-value environment values at the option boundary, not positional arguments or Choice/path conversion after tokenization.",
+      "test_strategy": [
+        "Parse multiple values from a custom-delimited environment variable.",
+        "Confirm command-line values still use normal token boundaries.",
+        "Cover empty elements, empty environment variables, and omitted variables.",
+        "Verify a custom ParamType splitter retains precedence or fails explicitly."
+      ]
+    },
+    {
+      "id": "path-allowed-suffixes",
+      "title": "Restrict Path parameters to allowed suffixes",
+      "summary": "Add an opt-in suffix allow-list to Click's Path parameter type for commands that consume specific file formats.",
+      "source_files": [
+        "src/click/types.py"
+      ],
+      "behavior_contract": "When configured, a path is accepted only if its final suffix matches an allowed suffix under the documented case rule. The option is disabled by default, does not change existence or file-type checks, and produces a parameter-aware error for a disallowed or suffix-free path.",
+      "variation_signature": "This validates filesystem path naming after path conversion; it does not alter command routing, Choice normalization, environment parsing, or file opening.",
+      "test_strategy": [
+        "Accept each allowed suffix and reject an unlisted suffix.",
+        "Cover case handling, multiple suffixes, and a path with no suffix.",
+        "Combine the allow-list with exists, file_okay, and dir_okay checks.",
+        "Assert errors include the parameter and offending path."
+      ]
+    },
+    {
+      "id": "parameter-source-detail",
+      "title": "Expose which environment variable supplied a parameter",
+      "summary": "Extend parameter-source introspection so callbacks can determine the exact environment-variable name that supplied a value.",
+      "source_files": [
+        "src/click/core.py"
+      ],
+      "behavior_contract": "Preserve the existing coarse ParameterSource API. Add a separate read-only lookup for the selected environment variable name, including automatic envvar prefixes and multiple configured envvar candidates. Return no name for command-line, prompt, default-map, or default sources; nested contexts must not leak names across parameters.",
+      "variation_signature": "This adds provenance detail for configuration diagnostics without changing value selection, parsing, or command behavior; the other tasks change dispatch or conversion semantics.",
+      "test_strategy": [
+        "Inspect the selected name when an explicit envvar supplies a value.",
+        "Inspect the selected name for an automatically generated envvar.",
+        "Test precedence when multiple envvars are configured and the first is unset.",
+        "Return no name for command-line, prompt, default-map, and default values."
+      ]
+    }
+  ]
+}

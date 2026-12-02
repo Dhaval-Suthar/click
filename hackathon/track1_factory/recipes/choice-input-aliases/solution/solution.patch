@@ -1,0 +1,78 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -352,6 +352,8 @@
+ 
+     :param case_sensitive: Set to false to make choices case
+         insensitive. Defaults to true.
++    :param aliases: A mapping of alternate input strings to canonical
++        choices. Alias inputs are normalized in the same way as choices.
+ 
+     .. versionchanged:: 8.4.0
+         Now generic in the choice value type. Parameterize with the type of
+@@ -371,12 +373,26 @@
+ 
+     choices: tuple[_ValueT_co, ...]
+     case_sensitive: bool
++    aliases: cabc.Mapping[str, _ValueT_co]
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[_ValueT_co],
++        case_sensitive: bool = True,
++        aliases: cabc.Mapping[str, _ValueT_co] | None = None,
+     ) -> None:
+         self.choices = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.aliases = dict(aliases or {})
++
++        for alias in sorted(self.aliases, key=repr):
++            if not isinstance(alias, str):
++                raise ValueError(f"Alias {alias!r} must be a string.")
++
++            target = self.aliases[alias]
++
++            if target not in self.choices:
++                raise ValueError(f"Alias {alias!r} targets invalid choice {target!r}.")
+ 
+     def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:
+         return {
+@@ -461,6 +477,28 @@
+         """
+         normed_value = self.normalize_choice(choice=value, ctx=ctx)
+         normalized_mapping = self._normalized_mapping(ctx=ctx)
++        normalized_aliases: dict[str, tuple[str, _ValueT_co]] = {}
++
++        for alias in sorted(self.aliases):
++            normalized_alias = self.normalize_choice(choice=alias, ctx=ctx)
++
++            for choice, normalized_choice in normalized_mapping.items():
++                if normalized_alias == normalized_choice:
++                    self.fail(
++                        f"Alias {alias!r} collides with choice {choice!r}.",
++                        param=param,
++                        ctx=ctx,
++                    )
++
++            if normalized_alias in normalized_aliases:
++                conflicting_alias, _ = normalized_aliases[normalized_alias]
++                self.fail(
++                    f"Alias {alias!r} collides with alias {conflicting_alias!r}.",
++                    param=param,
++                    ctx=ctx,
++                )
++
++            normalized_aliases[normalized_alias] = (alias, self.aliases[alias])
+ 
+         try:
+             return next(
+@@ -469,6 +507,9 @@
+                 if normalized == normed_value
+             )
+         except StopIteration:
++            if normed_value in normalized_aliases:
++                return normalized_aliases[normed_value][1]
++
+             self.fail(
+                 self.get_invalid_choice_message(value=value, ctx=ctx),
+                 param=param,

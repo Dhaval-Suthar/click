@@ -1,0 +1,112 @@
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1075,7 +1075,10 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     :param allow_dash: Allow a single dash as a value, which indicates
+         a standard stream (but does not open it). Use
+         :func:`~click.open_file` to handle opening this value.
+     :param path_type: Convert the incoming path value to this type. If
+         ``None``, keep Python's default, which is ``str``. Useful to
+         convert to :class:`pathlib.Path`.
++    :param allowed_suffixes: An optional iterable of filename suffixes to
++        accept, compared case-insensitively. A suffix may include its leading
++        dot. Directories and the allowed ``-`` stream sentinel are exempt.
+ 
+@@ -1103,6 +1107,7 @@
+     resolve_path: bool
+     allow_dash: bool
+     name: str
++    allowed_suffixes: tuple[str, ...] | None
+ 
+     def __init__(
+         self,
+@@ -1115,6 +1120,7 @@
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        allowed_suffixes: cabc.Iterable[str] | None = None,
+     ) -> None:
+         self.exists = exists
+         self.file_okay = file_okay
+@@ -1126,6 +1132,30 @@
+         self.allow_dash = allow_dash
+         self.type: type[_PathT_co] | None = path_type
+ 
++        if allowed_suffixes is None:
++            self.allowed_suffixes = None
++        else:
++            if isinstance(allowed_suffixes, str):
++                allowed_suffixes = (allowed_suffixes,)
++
++            normalized_suffixes: list[str] = []
++
++            for suffix in allowed_suffixes:
++                if not suffix:
++                    raise ValueError("allowed suffixes cannot be empty")
++
++                suffix = suffix.casefold()
++
++                if not suffix.startswith("."):
++                    suffix = f".{suffix}"
++
++                if suffix == ".":
++                    raise ValueError("allowed suffixes cannot be empty")
++
++                normalized_suffixes.append(suffix)
++
++            self.allowed_suffixes = tuple(normalized_suffixes)
++
+         if self.file_okay and not self.dir_okay:
+             self.name = _("file")
+         elif self.dir_okay and not self.file_okay:
+@@ -1144,6 +1174,33 @@
+             **super().to_info_dict(),
+         }
+ 
++    def _check_allowed_suffix(
++        self,
++        value: str | os.PathLike[str],
++        param: Parameter | None,
++        ctx: Context | None,
++    ) -> None:
++        if self.allowed_suffixes is None:
++            return
++
++        filename = os.path.basename(os.fsdecode(value)).casefold()
++        suffixes = (
++            filename[index:]
++            for index, char in enumerate(filename)
++            if not filename.endswith(".")
++            and char == "."
++            and 0 < index < len(filename) - 1
++        )
++
++        if not any(suffix in self.allowed_suffixes for suffix in suffixes):
++            self.fail(
++                _("{filename!r} does not have an allowed suffix.").format(
++                    filename=format_filename(value)
++                ),
++                param,
++                ctx,
++            )
++
+     def coerce_path_result(self, value: str | os.PathLike[str]) -> _PathT_co:
+         path_type: type[t.Any] | None = self.type
+         rv: t.Any = value
+@@ -1177,6 +1234,7 @@
+                 st = os.stat(rv)
+             except OSError:
+                 if not self.exists:
++                    self._check_allowed_suffix(rv, param, ctx)
+                     return self.coerce_path_result(rv)
+                 self.fail(
+                     _("{name} {filename!r} does not exist.").format(
+@@ -1202,6 +1260,9 @@
+                     param,
+                     ctx,
+                 )
++
++            if not stat.S_ISDIR(st.st_mode):
++                self._check_allowed_suffix(rv, param, ctx)
+ 
+             if self.readable and not os.access(rv, os.R_OK):
+                 self.fail(

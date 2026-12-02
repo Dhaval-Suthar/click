@@ -1,0 +1,6 @@
+id = "parameter-source-detail"
+title = "Expose the Environment Variable Supplying a Parameter"
+summary = "Add a read-only Context getter for the exact environment-variable name selected for a parameter, without changing coarse parameter-source reporting."
+category = "programming"
+tags = ["python", "click", "context", "environment-variables", "api"]
+variation_signature = "Context reports the specific winning explicit or automatic environment-variable name while keeping ParameterSource coarse and returning no name for all non-environment sources."

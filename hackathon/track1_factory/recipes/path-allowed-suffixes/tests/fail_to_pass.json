@@ -1,0 +1,7 @@
+[
+  "test_feature.py::test_allowed_suffix_is_case_insensitive_and_preserves_path_type",
+  "test_feature.py::test_suffix_free_names_are_rejected",
+  "test_feature.py::test_compound_suffixes_match_at_any_suffix_boundary",
+  "test_feature.py::test_missing_paths_are_checked_but_existence_errors_are_preserved",
+  "test_feature.py::test_directories_and_dash_keep_existing_path_behavior"
+]

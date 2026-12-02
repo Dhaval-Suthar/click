@@ -1,0 +1,8 @@
+[
+  "test_feature.py::test_alias_invokes_canonical_command_context",
+  "test_feature.py::test_alias_is_not_listed_in_help_or_info_dict",
+  "test_feature.py::test_alias_is_suggested_in_completion_with_canonical_help",
+  "test_feature.py::test_alias_for_hidden_command_is_not_suggested",
+  "test_feature.py::test_alias_registration_rejects_collisions_and_noncanonical_targets",
+  "test_feature.py::test_canonical_command_cannot_be_registered_under_an_alias_name"
+]
